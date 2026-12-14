@@ -52,8 +52,8 @@ pub fn multi_producer(n_producers: usize) -> Vec<String> {
     for received in rx {
         result.push(received);
     }
+    result.sort();
     result
-    
 }
 
 #[cfg(test)]
