@@ -51,39 +51,68 @@ pub struct FdTable {
     // TODO: Design the internal structure
     // Hint: use Vec<Option<Arc<dyn File>>>
     //       the index is the fd number, None means the fd is closed or unallocated
+    pub ft : Vec<Option<Arc<dyn File>>>,
+    pub count : usize,
 }
 
 impl FdTable {
     /// Create an empty fd table
     pub fn new() -> Self {
         // TODO
-        todo!()
+        FdTable{
+            ft : Vec::new(),
+            count : 0,
+        }
     }
 
     /// Allocate a new fd, return the fd number.
     ///
     /// Prefers reusing the smallest closed fd number; if no free slot, appends to the end.
     pub fn alloc(&mut self, file: Arc<dyn File>) -> usize {
-        // TODO
-        todo!()
+        let mut index = 0;
+        self.count += 1;
+        for op in &mut self.ft {
+            if op.is_none() {
+                *op = Some(file);
+                return index;
+            }
+            index  += 1;
+        }
+        self.ft.push(Some(file));
+        index 
     }
 
     /// Get the file object for an fd. Returns None if the fd doesn't exist or is closed.
     pub fn get(&self, fd: usize) -> Option<Arc<dyn File>> {
-        // TODO
-        todo!()
+        if fd >= self.ft.len() {
+            return None;
+        }
+        let obj = &self.ft[fd];
+        if obj.is_none() {
+            return None;
+        }
+        return Some(Arc::clone(obj.as_ref().unwrap()));
     }
 
     /// Close an fd. Returns true on success, false if the fd doesn't exist or is already closed.
     pub fn close(&mut self, fd: usize) -> bool {
         // TODO
-        todo!()
+        if fd >= self.ft.len() {
+            return false;
+        }
+        let obj = &mut self.ft[fd];
+        if obj.is_none() {
+            return false;
+        }
+        *obj = None;
+        self.count -= 1;
+        return true;
     }
 
     /// Return the number of currently allocated fds (excluding closed ones)
     pub fn count(&self) -> usize {
         // TODO
-        todo!()
+        self.count
     }
 }
 

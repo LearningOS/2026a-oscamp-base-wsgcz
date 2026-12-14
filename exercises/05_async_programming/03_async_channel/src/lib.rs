@@ -16,10 +16,24 @@ use tokio::sync::mpsc;
 /// Hint: Set channel capacity to items.len().max(1)
 pub async fn producer_consumer(items: Vec<String>) -> Vec<String> {
     // TODO: Create channel with mpsc::channel
+    let (tx, mut rx) = mpsc::channel(items.len().max(1));
     // TODO: Spawn producer task: iterate through items, send each one
+    tokio::spawn(async move { 
+        for item in items {
+            tx.send(item).await.unwrap();
+        }
+    });
     // TODO: Spawn consumer task: loop recv until channel closes, collect results
+    let rh = tokio::spawn(async move { 
+        let mut results = Vec::new();
+        while let Some(item) = rx.recv().await {
+            results.push(item);
+        }
+        results
+    });
     // TODO: Wait for consumer to complete and return results
-    todo!()
+    rh.await.unwrap()
+    
 }
 
 /// Fan‑in pattern: multiple producers, one consumer.
@@ -27,11 +41,28 @@ pub async fn producer_consumer(items: Vec<String>) -> Vec<String> {
 /// Consumer collects all messages, sorts them, and returns.
 pub async fn fan_in(n_producers: usize) -> Vec<String> {
     // TODO: Create mpsc channel
+    let (tx, mut rx) = mpsc::channel(n_producers.max(1));
     // TODO: Spawn n_producers producer tasks
     //       Each sends format!("producer {id}: message")
+    for id in 0..n_producers {
+        let tx_clone = tx.clone();
+        tokio::spawn(async move { 
+            tx_clone.send(format!("producer {}: message", id)).await.unwrap();
+        });
+    }
     // TODO: Drop the original sender (important! otherwise channel won't close)
+    drop(tx);
     // TODO: Consumer loops receiving, collects and sorts
-    todo!()
+    let rh = tokio::spawn(async move { 
+        let mut results = Vec::new();
+        while let Some(item) = rx.recv().await {
+            results.push(item);
+        }
+        results
+    });
+    let mut results = rh.await.unwrap();
+    results.sort();
+    results
 }
 
 #[cfg(test)]
