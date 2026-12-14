@@ -2,8 +2,8 @@
   "schema": 1,
   "courseId": 2074,
   "repository": "LearningOS/2026a-oscamp-base-wsgcz",
-  "commit": "a58c8fbe8516d6529788d7a7e96521dcd7be2217",
-  "score": 96,
+  "commit": "a3251a86dc01d45bb141872b4338b6af1753ca73",
+  "score": 100,
   "totalScore": 100,
   "exercises": [
     {
@@ -23,9 +23,9 @@
     {
       "name": "channel",
       "max": 4,
-      "score": 0,
-      "status": "fail",
-      "exitCode": 101
+      "score": 4,
+      "status": "pass",
+      "exitCode": 0
     },
     {
       "name": "process_pipe",
@@ -176,9 +176,9 @@
     }
   ],
   "student": "wsgcz",
-  "runId": "49198820914",
+  "runId": "49200369456",
   "runAttempt": "1",
   "upload": {
-    "status": "accepted"
+    "status": "pending"
   }
 }
